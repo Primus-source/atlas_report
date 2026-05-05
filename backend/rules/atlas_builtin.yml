@@ -1,0 +1,223 @@
+title: Windows Security Log Cleared
+id: d99b79d2-0a6f-4f46-ad8b-260b6e17f982
+status: stable
+description: Detects clearing of the Windows Security event log.
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventId: '1102'
+  condition: selection
+falsepositives:
+  - Legitimate log rotation
+---
+title: System Log Cleared via Event ID 104
+id: a62b2c06-6c06-4bce-9ef0-f3a8e68e2831
+status: stable
+description: Detects Windows System log clearing.
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventId: '104'
+  condition: selection
+---
+title: Suspicious Service Stopped
+id: 7c3a1b4e-8f2d-4a5c-9e1b-3d7f2c8a4e6b
+status: stable
+description: Detects stopping of critical services (EventLog, Sysmon, etc.).
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001
+logsource:
+  product: windows
+detection:
+  keywords:
+    - 'service stop'
+    - 'sc stop'
+    - 'Stop-Service'
+    - 'net stop'
+  condition: keywords
+---
+title: Linux Log File Cleared
+id: 5e9f1a3b-7c2d-4e8f-a1b3-6d4e2c9f1a5b
+status: stable
+description: Detects clearing of Linux log files.
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.002
+logsource:
+  product: linux
+  service: syslog
+detection:
+  keywords:
+    - 'logrotate'
+    - '> /var/log'
+    - 'truncate'
+    - 'shred /var/log'
+    - 'rm -f /var/log'
+    - 'cleared'
+  condition: keywords
+---
+title: Indicator Removal — File Deletion
+id: 3a8c2f7e-1b4d-4c9e-8f2a-7e3b1c5d9a4f
+status: stable
+description: Detects deletion of files that may indicate evidence removal.
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.004
+logsource:
+  product: windows
+detection:
+  keywords:
+    - 'deleted'
+    - 'wiped'
+    - 'erased'
+    - 'sdelete'
+    - 'cipher /w'
+    - 'rm -rf'
+    - 'uninstalled'
+  condition: keywords
+---
+title: Suspicious PowerShell Execution
+id: f4e1a7b3-9c2d-4f8e-b1a3-5d7c2e4f9b1a
+status: experimental
+description: Detects PowerShell with suspicious parameters (encoded commands, download).
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  service: security
+detection:
+  keywords:
+    - 'powershell'
+    - 'pwsh'
+    - '-EncodedCommand'
+    - '-enc '
+    - 'IEX'
+    - 'Invoke-Expression'
+    - 'DownloadString'
+    - 'bypass'
+  condition: keywords
+---
+title: Windows New Process — Suspicious Parent
+id: 8b3e5f1a-4c7d-4e9f-b2a4-6e1c3d8f5b2a
+status: experimental
+description: Detects new process creation with suspicious process names.
+level: medium
+tags:
+  - attack.execution
+  - attack.t1059
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventId: '4688'
+  keywords:
+    - 'cmd.exe'
+    - 'wscript.exe'
+    - 'cscript.exe'
+    - 'mshta.exe'
+    - 'regsvr32'
+    - 'certutil'
+    - 'bitsadmin'
+  condition: selection and keywords
+---
+title: Successful Logon — Remote
+id: 2c7f4e9a-1b3d-4c8f-a2b4-7e5c1d3f9a2b
+status: stable
+description: Detects successful remote logon events (baseline for initial access).
+level: low
+tags:
+  - attack.initial_access
+  - attack.t1078
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventId: '4624'
+  condition: selection
+---
+title: Failed Logon Attempts
+id: 9a1e4b7f-3c5d-4e2f-b8a1-4d6c3e7f1a9b
+status: stable
+description: Detects failed logon attempts (potential brute force).
+level: medium
+tags:
+  - attack.credential_access
+  - attack.t1110
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventId: '4625'
+  condition: selection
+---
+title: Account Created
+id: 7f2c5e8a-4b1d-4f3e-a7c2-5e8b4d1f3a7c
+status: stable
+description: Detects creation of new Windows user accounts (persistence).
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventId: '4720'
+  condition: selection
+---
+title: Scheduled Task Created
+id: 1d8f3a6c-9e4b-4d7f-c1a3-8e6d4f2c9b1d
+status: stable
+description: Detects creation of scheduled tasks (persistence).
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  product: windows
+detection:
+  keywords:
+    - 'scheduled task'
+    - 'schtasks /create'
+    - 'New-ScheduledTask'
+    - 'at.exe'
+  condition: keywords
+---
+title: Linux Cron Job Modified
+id: 4c9a2e7f-1b5d-4c8a-e4c9-7f1b5d2c8a4c
+status: stable
+description: Detects modification of cron jobs (persistence).
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.003
+logsource:
+  product: linux
+detection:
+  keywords:
+    - 'crontab -e'
+    - '/etc/cron'
+    - '/var/spool/cron'
+  condition: keywords

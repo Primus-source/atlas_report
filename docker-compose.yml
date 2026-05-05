@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - API_KEY=atlas-secret-key-123
+      - DATABASE_URL=sqlite:////app/data/atlas.db
+      - ABUSEIPDB_API_KEY=${ABUSEIPDB_API_KEY:-}
+      - OTX_API_KEY=${OTX_API_KEY:-}
+    volumes:
+      - atlas-data:/app/data
+      - ./backend/rules:/app/rules
+      - ./backend/ioc_database.csv:/app/ioc_database.csv
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  atlas-data:

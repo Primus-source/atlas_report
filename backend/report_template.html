@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>ATLAS Incident Report – {{ case_name }}</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @page {
+      size: A4;
+      margin: 22mm 18mm 28mm 18mm;
+
+      @bottom-center {
+        content: "ATLAS · Confidential  |  Page " counter(page) " of " counter(pages);
+        font-family: "DejaVu Sans", sans-serif;
+        font-size: 8pt;
+        color: #6b7280;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 4pt;
+      }
+    }
+
+    body {
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 9.5pt;
+      color: #1f2937;
+      line-height: 1.5;
+      background: #ffffff;
+    }
+
+    /* ── Header band ──────────────────────────────── */
+    .report-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #ffffff;
+      padding: 22pt 22pt 18pt 22pt;
+      margin: -22mm -18mm 24pt -18mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .report-header .logo {
+      font-size: 22pt;
+      font-weight: 700;
+      letter-spacing: 3pt;
+      color: #38bdf8;
+    }
+
+    .report-header .logo span {
+      color: #e2e8f0;
+    }
+
+    .report-header .meta {
+      text-align: right;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+
+    .report-header .meta strong {
+      color: #e2e8f0;
+      font-size: 11pt;
+      display: block;
+      margin-bottom: 4pt;
+    }
+
+    /* ── Section headings ─────────────────────────── */
+    h2 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #3b82f6;
+      padding-bottom: 4pt;
+      margin: 20pt 0 10pt 0;
+      letter-spacing: 0.5pt;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      font-size: 10pt;
+      font-weight: 600;
+      color: #1e3a5f;
+      margin: 12pt 0 6pt 0;
+    }
+
+    /* ── Executive summary box ────────────────────── */
+    .exec-box {
+      border-left: 4px solid #3b82f6;
+      background: #eff6ff;
+      padding: 12pt 14pt;
+      border-radius: 0 6pt 6pt 0;
+      margin-bottom: 10pt;
+    }
+
+    .exec-box p {
+      margin-bottom: 5pt;
+    }
+
+    .exec-box .stat-grid {
+      display: flex;
+      gap: 18pt;
+      margin-top: 10pt;
+      flex-wrap: wrap;
+    }
+
+    .exec-box .stat {
+      text-align: center;
+      min-width: 70pt;
+    }
+
+    .exec-box .stat .val {
+      font-size: 20pt;
+      font-weight: 700;
+      color: #1d4ed8;
+      display: block;
+    }
+
+    .exec-box .stat .lbl {
+      font-size: 7.5pt;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5pt;
+    }
+
+    /* ── Phase breakdown table ────────────────────── */
+    table.phase-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-bottom: 10pt;
+    }
+
+    table.phase-table th {
+      background: #1e3a5f;
+      color: #e2e8f0;
+      padding: 6pt 8pt;
+      text-align: left;
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5pt;
+    }
+
+    table.phase-table td {
+      padding: 5pt 8pt;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    table.phase-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    table.phase-table .phase-pill {
+      display: inline-block;
+      padding: 2pt 7pt;
+      border-radius: 20pt;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    table.phase-table .bar-cell {
+      width: 100pt;
+    }
+
+    .mini-bar-wrap {
+      background: #e5e7eb;
+      border-radius: 4pt;
+      height: 8pt;
+      width: 100pt;
+    }
+
+    .mini-bar {
+      height: 8pt;
+      border-radius: 4pt;
+    }
+
+    /* ── Gap section ──────────────────────────────── */
+    .gap-item {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 7pt 10pt;
+      border-radius: 0 4pt 4pt 0;
+      margin-bottom: 6pt;
+      font-size: 8.5pt;
+    }
+
+    .gap-item .ts {
+      color: #92400e;
+      font-weight: 600;
+      font-size: 8pt;
+      margin-bottom: 2pt;
+    }
+
+    .no-gaps {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    /* ── Event log table ──────────────────────────── */
+    table.event-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.8pt;
+      margin-bottom: 8pt;
+      page-break-inside: auto;
+    }
+
+    table.event-table th {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 5pt 6pt;
+      text-align: left;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.4pt;
+      position: sticky;
+      top: 0;
+    }
+
+    table.event-table tr {
+      page-break-inside: avoid;
+    }
+
+    table.event-table td {
+      padding: 4pt 6pt;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    table.event-table tr.gap-row td {
+      background: #fffbeb;
+    }
+
+    table.event-table tr.sev-3 td {
+      background: #fef2f2;
+    }
+
+    table.event-table tr.sev-2 td {
+      background: #fff7ed;
+    }
+
+    table.event-table tr.sev-1 td {
+      background: #fefce8;
+    }
+
+    table.event-table tr.sev-0 td {
+      background: #f0fdf4;
+    }
+
+    table.event-table tr:hover td {
+      background: #f0f9ff;
+    }
+
+    .sev-badge {
+      display: inline-block;
+      padding: 1pt 5pt;
+      border-radius: 10pt;
+      font-size: 7pt;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .sev-0 .sev-badge {
+      background: #22c55e;
+    }
+
+    .sev-1 .sev-badge {
+      background: #eab308;
+    }
+
+    .sev-2 .sev-badge {
+      background: #f97316;
+    }
+
+    .sev-3 .sev-badge {
+      background: #dc2626;
+    }
+
+    .gap-row .sev-badge {
+      background: #f59e0b;
+    }
+
+    .mono {
+      font-family: "DejaVu Sans Mono", monospace;
+      font-size: 7pt;
+    }
+
+    .eid {
+      color: #6b7280;
+    }
+
+    /* ── Page break helpers ───────────────────────── */
+    .page-break {
+      page-break-after: always;
+    }
+
+    .keep-together {
+      page-break-inside: avoid;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════════════════════════ HEADER -->
+  <div class="report-header">
+    <div>
+      <div class="logo">ATL<span>AS</span></div>
+      <div style="font-size:9pt; color:#94a3b8; margin-top:4pt;">Adversarial Threat &amp; Log Analysis System</div>
+    </div>
+    <div class="meta">
+      <strong>Incident Report</strong>
+      Case: {{ case_name }}<br />
+      Generated: {{ generated_at }}<br />
+      Analyst: ATLAS Automated Engine
+    </div>
+  </div>
+
+  {% if agent_info %}
+  <!-- ════════════════════════════════════════════════════════ AGENT IDENTITY -->
+  <h2>Agent Identity</h2>
+  <div class="exec-box" style="background: #f8fafc; border-left-color: #64748b;">
+    <table style="width: 100%; font-size: 9pt; border-collapse: collapse;">
+      <tr>
+        <td style="width: 30%; font-weight: 600; padding: 3pt 0;">Agent ID:</td>
+        <td style="padding: 3pt 0;">{{ agent_info.agent_id }}</td>
+      </tr>
+      <tr>
+        <td style="font-weight: 600; padding: 3pt 0;">Hostname:</td>
+        <td style="padding: 3pt 0;">{{ agent_info.hostname }}</td>
+      </tr>
+      <tr>
+        <td style="font-weight: 600; padding: 3pt 0;">IP Address:</td>
+        <td style="padding: 3pt 0;">{{ agent_info.ip_address }}</td>
+      </tr>
+      <tr>
+        <td style="font-weight: 600; padding: 3pt 0;">OS Information:</td>
+        <td style="padding: 3pt 0;">{{ agent_info.os_info }}</td>
+      </tr>
+      <tr>
+        <td style="font-weight: 600; padding: 3pt 0;">Active User:</td>
+        <td style="padding: 3pt 0;">{{ agent_info.username }} {% if agent_info.is_admin %}(Admin){% endif %}</td>
+      </tr>
+      <tr>
+        <td style="font-weight: 600; padding: 3pt 0;">Last Check-in:</td>
+        <td style="padding: 3pt 0;">{{ agent_info.last_seen }}</td>
+      </tr>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- ════════════════════════════════════════════════════════ 1 · EXECUTIVE SUMMARY -->
+  <h2>1 · Executive Summary</h2>
+  <div class="exec-box">
+    <p>This report presents an automated reconstruction of adversary activity detected within the monitored environment.
+      The timeline spans <strong>{{ first_ts }}</strong> to <strong>{{ last_ts }}</strong> and covers
+      <strong>{{ total_events }}</strong> correlated events across <strong>{{ host_count }}</strong> host(s).
+    </p>
+
+    {% if gaps %}
+    <p style="color:#92400e">
+      ⚠ <strong>{{ gap_count }} temporal gap(s)</strong> were identified, indicating possible log loss or deliberate
+      coverage removal.
+    </p>
+    {% endif %}
+
+    <div class="stat-grid">
+      <div class="stat"><span class="val">{{ total_events }}</span><span class="lbl">Total Events</span></div>
+      <div class="stat"><span class="val">{{ phase_count }}</span><span class="lbl">Phases Detected</span></div>
+      <div class="stat"><span class="val">{{ gap_count }}</span><span class="lbl">Temporal Gaps</span></div>
+      <div class="stat"><span class="val">{{ host_count }}</span><span class="lbl">Hosts Involved</span></div>
+      <div class="stat"><span class="val">{{ high_sev_count }}</span><span class="lbl">High-Sev Events</span></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════ 2 · PHASE BREAKDOWN -->
+  <h2>2 · Attack Phase Breakdown</h2>
+  <table class="phase-table">
+    <thead>
+      <tr>
+        <th>Phase</th>
+        <th>Events</th>
+        <th>% of Total</th>
+        <th class="bar-cell">Proportion</th>
+        <th>First Seen</th>
+        <th>Last Seen</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ph in phases %}
+      <tr>
+        <td>
+          <span class="phase-pill" style="background: {{ ph.color }}">{{ ph.label }}</span>
+        </td>
+        <td><strong>{{ ph.count }}</strong></td>
+        <td>{{ ph.pct }}%</td>
+        <td class="bar-cell">
+          <div class="mini-bar-wrap">
+            <div class="mini-bar" style="width: {{ ph.bar_width }}pt; background: {{ ph.color }};"></div>
+          </div>
+        </td>
+        <td class="mono">{{ ph.first_ts }}</td>
+        <td class="mono">{{ ph.last_ts }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- ════════════════════════════════════════════════════════ 3 · TEMPORAL GAPS -->
+  <h2>3 · Temporal Gaps</h2>
+  {% if gaps %}
+  {% for g in gaps %}
+  <div class="gap-item keep-together">
+    <div class="ts">{{ g.timestamp }}</div>
+    <div>{{ g.reason }}</div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="no-gaps">✓ No temporal gaps detected — log continuity appears intact.</p>
+  {% endif %}
+
+  <div class="page-break"></div>
+
+  <!-- ════════════════════════════════════════════════════════ 4 · FULL EVENT LOG -->
+  <h2>4 · Full Event Log ({{ total_events }} Events)</h2>
+  <table class="event-table">
+    <thead>
+      <tr>
+        <th style="width:90pt">Timestamp</th>
+        <th style="width:70pt">Host</th>
+        <th style="width:80pt">Phase / Tactic</th>
+        <th style="width:40pt">Sev</th>
+        <th>Detail / Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in events %}
+      {% if ev.is_gap %}
+      <tr class="gap-row">
+        <td class="mono">{{ ev.timestamp }}</td>
+        <td>—</td>
+        <td><span class="sev-badge">GAP</span></td>
+        <td>—</td>
+        <td style="color:#92400e">{{ ev.reason }}</td>
+      </tr>
+      {% else %}
+      <tr class="sev-{{ ev.sev_class }}">
+        <td class="mono">{{ ev.timestamp }}</td>
+        <td class="mono">{{ ev.host }}</td>
+        <td><span class="phase-pill" style="background:{{ ev.color }}; font-size:6.5pt;">{{ ev.tactic or ev.phase
+            }}</span></td>
+        <td><span class="sev-badge">{{ ev.sev_label }}</span></td>
+        <td>
+          {% if ev.event_id %}<span class="mono eid">[{{ ev.event_id }}]</span> {% endif %}{{ ev.message }}
+        </td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+</body>
+
+</html>
